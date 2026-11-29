@@ -1,100 +1,259 @@
-import { useState } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, CheckCircle2 } from "lucide-react";
-import { treatments, type Treatment } from "@/lib/site-data";
+import { ArrowLeft, ArrowRight, CheckCircle2, Clock } from "lucide-react";
+import { treatments } from "@/lib/site-data";
 
 export function TreatmentNavigator() {
-  const [activeTreatment, setActiveTreatment] = useState<Treatment>(treatments[0]!);
+  // Start with Clear Aligners (index 2) in center focus, matching user reference
+  const [activeIndex, setActiveIndex] = useState(2);
+  const [isDragging, setIsDragging] = useState(false);
+  const dragStartX = useRef(0);
+  const dragDistance = useRef(0);
+  const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const total = treatments.length;
+
+  const nextSlide = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % total);
+  }, [total]);
+
+  const prevSlide = useCallback(() => {
+    setActiveIndex((prev) => (prev - 1 + total) % total);
+  }, [total]);
+
+  const goToSlide = (idx: number) => {
+    setActiveIndex(idx);
+  };
+
+  // Keep active pill scrolled into center on mobile devices
+  useEffect(() => {
+    const pill = pillRefs.current[activeIndex];
+    if (pill) {
+      pill.scrollIntoView({
+        behavior: "smooth",
+        inline: "center",
+        block: "nearest",
+      });
+    }
+  }, [activeIndex]);
+
+  // Drag / Swipe handlers for tactile mobile and desktop gesture support
+  const handlePointerDown = (e: React.PointerEvent) => {
+    setIsDragging(true);
+    dragStartX.current = e.clientX;
+    dragDistance.current = 0;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {}
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDragging) return;
+    dragDistance.current = e.clientX - dragStartX.current;
+  };
+
+  const handlePointerUp = (e: React.PointerEvent) => {
+    if (!isDragging) return;
+    setIsDragging(false);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {}
+    if (dragDistance.current > 35) {
+      prevSlide();
+    } else if (dragDistance.current < -35) {
+      nextSlide();
+    }
+  };
+
+  // Keyboard accessibility
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") prevSlide();
+      if (e.key === "ArrowRight") nextSlide();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [prevSlide, nextSlide]);
 
   return (
-    <div className="treatment-navigator-layout">
-      {/* Left Column: Interactive Nav List */}
-      <div className="treatment-nav-list" role="tablist" aria-label="Dental Treatment Areas">
-        {treatments.map((treatment) => {
-          const isActive = activeTreatment.slug === treatment.slug;
+    <div className="treatment-coverflow-wrapper">
+      {/* Top Filter Pills Bar - Attractive Curved Capsule Bar */}
+      <div className="treatment-coverflow-pills-bar" role="tablist" aria-label="Treatment Areas">
+        {treatments.map((t, idx) => {
+          const isActive = idx === activeIndex;
           return (
-            <div
-              key={treatment.slug}
+            <button
+              key={t.slug}
+              ref={(el) => {
+                pillRefs.current[idx] = el;
+              }}
               role="tab"
               aria-selected={isActive}
-              tabIndex={0}
-              className={`treatment-nav-item ${isActive ? "is-active" : ""}`}
-              onMouseEnter={() => setActiveTreatment(treatment)}
-              onFocus={() => setActiveTreatment(treatment)}
-              onClick={() => setActiveTreatment(treatment)}
-              style={{ cursor: "pointer" }}
+              onClick={() => goToSlide(idx)}
+              className={`treatment-coverflow-pill ${isActive ? "is-active" : ""}`}
             >
-              <span className="index-num">{treatment.index}</span>
-              <div>
-                <strong>{treatment.name}</strong>
-                <span className="t-short-desc">{treatment.short}</span>
-              </div>
-              <ArrowUpRight
-                size={22}
-                style={{
-                  color: isActive ? "var(--accent-champagne-dark)" : "var(--fg-muted)",
-                  transform: isActive ? "translate(3px, -3px)" : "none",
-                  transition: "transform 0.2s, color 0.2s",
-                }}
-              />
-            </div>
+              <span className="pill-status-dot" />
+              <span>{t.name}</span>
+            </button>
           );
         })}
       </div>
 
-      {/* Right Column: Sticky Editorial Preview Card */}
-      <div className="treatment-preview-card" aria-live="polite">
-        <div className="treatment-preview-img-box">
-          <picture>
-            <source media="(max-width: 768px)" srcSet={activeTreatment.imageMobile} />
-            <img
-              key={activeTreatment.slug}
-              src={activeTreatment.image}
-              alt={`${activeTreatment.name} at Dr. Ameen's Smile Studio`}
-              width={800}
-              height={450}
-              loading="lazy"
+      {/* 3D Coverflow Stage */}
+      <div
+        className="treatment-coverflow-stage"
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
+      >
+        <div className="treatment-cards-track">
+          {treatments.map((treatment, idx) => {
+            // Calculate shortest distance in circular carousel
+            let offset = idx - activeIndex;
+            if (offset > total / 2) offset -= total;
+            if (offset < -total / 2) offset += total;
+
+            const isCenter = offset === 0;
+            const isLeft = offset === -1;
+            const isRight = offset === 1;
+            const isFarLeft = offset === -2 || offset < -2;
+            const isFarRight = offset === 2 || offset > 2;
+
+            let transform = "";
+            let zIndex = 1;
+            let pointerEvents: "auto" | "none" = "none";
+
+            if (isCenter) {
+              transform = "translateX(0%) translateZ(30px) rotateY(0deg) scale(1)";
+              zIndex = 30;
+              pointerEvents = "auto";
+            } else if (isLeft) {
+              transform = "translateX(-82%) translateZ(0px) rotateY(18deg) scale(0.9)";
+              zIndex = 20;
+              pointerEvents = "auto";
+            } else if (isRight) {
+              transform = "translateX(82%) translateZ(0px) rotateY(-18deg) scale(0.9)";
+              zIndex = 20;
+              pointerEvents = "auto";
+            } else if (isFarLeft) {
+              transform = "translateX(-150%) translateZ(-60px) rotateY(26deg) scale(0.78)";
+              zIndex = 10;
+            } else if (isFarRight) {
+              transform = "translateX(150%) translateZ(-60px) rotateY(-26deg) scale(0.78)";
+              zIndex = 10;
+            }
+
+            return (
+              <div
+                key={treatment.slug}
+                className={`treatment-3d-card ${isCenter ? "active-card" : ""}`}
+                style={{
+                  transform,
+                  zIndex,
+                  pointerEvents,
+                }}
+                onClick={() => !isCenter && goToSlide(idx)}
+              >
+                {/* 4K Ultra-Clean Media Frame - Minimal, Luminous & Uncluttered */}
+                <div className="treatment-card-media-wrapper">
+                  <div className="treatment-card-media">
+                    <img
+                      src={treatment.imageFull || treatment.image}
+                      alt={`${treatment.name} at Dr. Ameen's Smile Studio`}
+                      className="treatment-card-img"
+                      loading="lazy"
+                    />
+
+                    {/* Single Minimal Refined Floating Duration Pill (No Blur, No Muddy Scrim) */}
+                    <div className="treatment-badge-clean">
+                      <Clock size={11} className="inline mr-1 text-accent-champagne" />
+                      <span>{treatment.duration}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Content Lower Half */}
+                <div className="treatment-card-body">
+                  <div className="treatment-card-header">
+                    <h3 className="treatment-card-title">{treatment.name}</h3>
+                    <span className="treatment-card-index">#{idx + 1}</span>
+                  </div>
+
+                  <p className="treatment-card-desc">{treatment.short}</p>
+
+                  {/* Micro-Aspect Highlights (2 punchy pills for ideal spacing) */}
+                  <div className="treatment-card-aspects">
+                    {treatment.keyAspects.slice(0, 2).map((aspect) => (
+                      <span key={aspect} className="treatment-micro-pill">
+                        <CheckCircle2 size={12} className="text-accent-champagne shrink-0" />
+                        <span>{aspect}</span>
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Bottom Action Bar - Fully Visible and Clickable */}
+                  <div className="treatment-card-footer">
+                    <Link
+                      to="/treatments/$slug"
+                      params={{ slug: treatment.slug }}
+                      className="treatment-guide-link"
+                    >
+                      <span>Clinical Guide &gt;</span>
+                    </Link>
+
+                    <Link
+                      to="/contact"
+                      search={{ interest: treatment.name }}
+                      className="treatment-enquire-btn"
+                    >
+                      <span>Enquire Now</span>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Carousel Arrow Controls */}
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            prevSlide();
+          }}
+          className="coverflow-arrow-btn prev-btn"
+          aria-label="Previous Treatment"
+        >
+          <ArrowLeft size={18} />
+        </button>
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            nextSlide();
+          }}
+          className="coverflow-arrow-btn next-btn"
+          aria-label="Next Treatment"
+        >
+          <ArrowRight size={18} />
+        </button>
+      </div>
+
+      {/* Pagination Counter & Indicators */}
+      <div className="coverflow-pagination">
+        <div className="coverflow-dots">
+          {treatments.map((_, idx) => (
+            <button
+              key={idx}
+              onClick={() => goToSlide(idx)}
+              className={`coverflow-dot ${idx === activeIndex ? "is-active" : ""}`}
+              aria-label={`Slide ${idx + 1}`}
             />
-          </picture>
-        </div>
-
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "0.5rem" }}>
-          <div className="preview-card-index">{activeTreatment.index}</div>
-          <span style={{ fontSize: "0.75rem", letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--accent-botanical)", fontWeight: 600 }}>
-            {activeTreatment.category}
-          </span>
-        </div>
-
-        <h3 className="preview-card-title">{activeTreatment.name}</h3>
-        <p className="preview-card-tagline">{activeTreatment.tagline}</p>
-        <p className="preview-card-body">{activeTreatment.overview}</p>
-
-        <h4 style={{ fontSize: "0.78rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "var(--fg-muted)", marginBottom: "0.5rem" }}>
-          Key Clinical Considerations:
-        </h4>
-        <ul className="preview-card-aspects">
-          {activeTreatment.keyAspects.map((aspect) => (
-            <li key={aspect}>{aspect}</li>
           ))}
-        </ul>
-
-        <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", alignItems: "center" }}>
-          <Link
-            to="/treatments/$slug"
-            params={{ slug: activeTreatment.slug }}
-            className="btn-primary"
-            style={{ height: "46px", paddingInline: "1.35rem" }}
-          >
-            Explore {activeTreatment.name} <ArrowUpRight size={16} />
-          </Link>
-          <Link
-            to="/contact"
-            search={{ interest: activeTreatment.name }}
-            className="text-action-link"
-          >
-            Enquire about this care
-          </Link>
         </div>
+        <span className="coverflow-counter">
+          0{activeIndex + 1} <span className="counter-sep">/</span> 0{total}
+        </span>
       </div>
     </div>
   );

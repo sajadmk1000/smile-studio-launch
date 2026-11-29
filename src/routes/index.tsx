@@ -170,12 +170,13 @@ function HomePage() {
                 <span className="display-italic">every chapter of your smile.</span>
               </>
             }
-            copy="Explore our core clinical disciplines. Hover or tap each treatment to review key clinical considerations."
+            copy="Explore our core clinical disciplines. Select any treatment to review key clinical considerations and patient pathways."
+            style={{ marginBottom: "1.5rem" }}
           />
 
           <TreatmentNavigator />
 
-          <div style={{ marginTop: "3rem", display: "flex", justifyContent: "flex-end" }}>
+          <div style={{ marginTop: "2rem", display: "flex", justifyContent: "flex-end" }}>
             <Link to="/treatments" className="text-action-link">
               <span>View all treatment overviews & patient guides</span>
               <ArrowUpRight size={18} />

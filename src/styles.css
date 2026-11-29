@@ -15,6 +15,8 @@
   --bg-tertiary: #EAE5DC;
   --bg-dark: #0F1115;
   --bg-dark-surface: #16181E;
+  --bg-surface-dark: #121519;
+  --radius-full: 9999px;
 
   /* High-Contrast Royal Typography */
   --fg-primary: #0F1115;
@@ -1752,123 +1754,541 @@ p, li, span, a, label {
   line-height: 1.7;
 }
 
-/* Section 05 — Treatments Interactive Navigator */
+/* Section 05 — Treatments 3D Coverflow Showcase */
 .section-treatments {
   background-color: var(--bg-secondary);
-  padding-block: clamp(5rem, 10vw, 9rem);
+  padding-top: clamp(0.75rem, 1.5vw, 1.25rem);
+  padding-bottom: clamp(1.5rem, 2.5vw, 2.25rem);
   border-block: 1px solid var(--border-subtle);
+  overflow: hidden;
+  position: relative;
+  scroll-margin-top: 75px;
 }
 
-.treatment-navigator-layout {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: clamp(2.5rem, 5vw, 5rem);
-  margin-top: 3.5rem;
-  align-items: start;
+.section-treatments .display-section {
+  font-size: clamp(1.55rem, 2.3vw, 2.1rem);
+  line-height: 1.1;
 }
 
-.treatment-nav-list {
+.section-treatments .section-heading-block {
+  margin-bottom: 0.45rem !important;
+}
+
+.section-treatments .section-heading-block p:not(.eyebrow-tag) {
+  margin-top: 0.25rem;
+  font-size: 0.85rem;
+  max-width: 620px;
+  color: var(--fg-secondary);
+}
+
+.treatment-coverflow-wrapper {
+  position: relative;
+  width: 100%;
+  margin-top: 0;
   display: flex;
   flex-direction: column;
-  border-top: 1px solid var(--border-medium);
-}
-
-.treatment-nav-item {
-  display: grid;
-  grid-template-columns: 48px 1fr 36px;
   align-items: center;
-  gap: 1.25rem;
-  padding: 1.75rem 0;
-  border-bottom: 1px solid var(--border-medium);
-  transition: padding-left var(--transition-fast), color var(--transition-fast);
 }
 
-.treatment-nav-item:hover,
-.treatment-nav-item.is-active {
-  padding-left: 0.75rem;
+/* Top Filter Pills Bar - Attractive Curved Capsule with Curved Corners */
+.treatment-coverflow-pills-bar {
+  display: inline-flex;
+  gap: 0.4rem;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 0.85rem;
+  padding: 5px;
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(200, 169, 110, 0.28);
+  border-radius: 9999px;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(200, 169, 110, 0.08);
+  max-width: 100%;
 }
 
-.treatment-nav-item.is-active strong {
+.treatment-coverflow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.42rem 1.1rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #4a5850;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.treatment-coverflow-pill:hover {
+  background: #ffffff;
+  color: #111e17;
+  border-color: rgba(200, 169, 110, 0.35);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.treatment-coverflow-pill.is-active {
+  background: #111e17 !important;
+  color: #FAF9F6 !important;
+  border: 1px solid #c8a676;
+  box-shadow: 0 4px 18px rgba(17, 30, 23, 0.25);
+}
+
+.pill-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.25);
+  transition: all 0.25s ease;
+}
+
+.treatment-coverflow-pill.is-active .pill-status-dot {
+  transform: scale(1.3);
+  background: #e8c582;
+  box-shadow: 0 0 10px rgba(232, 197, 130, 0.9);
+}
+
+/* 3D Coverflow Stage */
+.treatment-coverflow-stage {
+  position: relative;
+  width: 100%;
+  height: 480px;
+  perspective: 1200px;
+  perspective-origin: 50% 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  user-select: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.treatment-coverflow-stage:active {
+  cursor: grabbing;
+}
+
+.treatment-cards-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-style: preserve-3d;
+}
+
+/* Individual 3D Card - Solid Opaque White */
+.treatment-3d-card {
+  position: absolute;
+  width: clamp(310px, 26vw, 355px);
+  height: 445px;
+  border-radius: 24px;
+  background-color: #ffffff !important;
+  border: 1px solid rgba(200, 169, 110, 0.24);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.65s cubic-bezier(0.2, 1, 0.3, 1), box-shadow 0.5s ease, filter 0.5s ease;
+  transform-origin: center center;
+  cursor: pointer;
+  backface-visibility: hidden;
+}
+
+/* Soft Depth Scrim for Non-Active Cards to prevent visual text clashing */
+.treatment-3d-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(250, 248, 245, 0.38);
+  backdrop-filter: blur(0.5px);
+  border-radius: 24px;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+  opacity: 1;
+  z-index: 5;
+}
+
+.treatment-3d-card.active-card::after {
+  opacity: 0;
+}
+
+.treatment-3d-card.active-card {
+  box-shadow: 0 25px 65px -10px rgba(0, 0, 0, 0.14), 0 0 35px rgba(200, 169, 110, 0.22);
+  border-color: rgba(200, 169, 110, 0.45);
+  cursor: default;
+}
+
+/* Nested Rounded 4K Media Frame - No Muddy Scrim, Bright and Clear */
+.treatment-card-media-wrapper {
+  padding: 8px 8px 0 8px;
+  width: 100%;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+.treatment-card-media {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  border-radius: 17px;
+  overflow: hidden;
+  background: #111413;
+}
+
+.treatment-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+  transition: transform 0.8s cubic-bezier(0.2, 1, 0.3, 1);
+}
+
+.treatment-3d-card:hover .treatment-card-img {
+  transform: scale(1.04);
+}
+
+/* Minimalist Clean 4K Floating Duration Pill */
+.treatment-badge-clean {
+  position: absolute;
+  bottom: 0.65rem;
+  right: 0.65rem;
+  background: rgba(17, 30, 23, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(200, 169, 110, 0.4);
+  border-radius: 9999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.66rem;
+  font-weight: 500;
+  color: #FAF9F6;
+  letter-spacing: 0.03em;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  z-index: 2;
+}
+
+/* Card Content Body */
+.treatment-card-body {
+  padding: 0.95rem 1.25rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  justify-content: space-between;
+  background: #ffffff;
+}
+
+.treatment-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 0.15rem;
+}
+
+.treatment-card-title {
+  font-family: var(--font-display);
+  font-size: 1.22rem;
+  font-weight: 500;
+  margin: 0;
+  color: var(--fg-primary);
+  line-height: 1.15;
+}
+
+.treatment-card-index {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--accent-champagne);
+  line-height: 1;
+}
+
+.treatment-card-desc {
+  font-size: 0.78rem;
+  line-height: 1.38;
+  color: var(--fg-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0.15rem 0 0.45rem;
+}
+
+/* Clinical Micro-Pill Highlights */
+.treatment-card-aspects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.55rem;
+}
+
+.treatment-micro-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.68rem;
+  padding: 0.18rem 0.48rem;
+  border-radius: 9999px;
+  background: #f6f5f1;
+  border: 1px solid rgba(200, 169, 110, 0.24);
+  color: var(--fg-secondary);
+  line-height: 1.2;
+}
+
+/* Footer Action Bar - Fully Visible and Clickable */
+.treatment-card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 0.65rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  position: relative;
+  z-index: 20;
+}
+
+.treatment-guide-link {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--fg-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: color 0.2s ease;
+  cursor: pointer;
+  position: relative;
+  z-index: 25;
+}
+
+.treatment-guide-link:hover {
   color: var(--accent-champagne-dark);
 }
 
-.treatment-nav-item strong {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 2.3vw, 2.25rem);
-  font-weight: 400;
-  line-height: 1.1;
-  transition: color var(--transition-fast);
+.treatment-enquire-btn {
+  background: #111e17;
+  color: #FAF9F6 !important;
+  border: 1px solid rgba(200, 169, 110, 0.45);
+  padding: 0.42rem 1.15rem;
+  border-radius: 9999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: all 0.25s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  z-index: 25;
 }
 
-.treatment-nav-item .t-short-desc {
-  display: block;
-  font-size: 0.85rem;
-  color: var(--fg-muted);
-  margin-top: 0.25rem;
-  line-height: 1.4;
+.treatment-enquire-btn:hover {
+  background: #1e3a2b;
+  border-color: var(--accent-champagne);
+  box-shadow: 0 4px 18px rgba(200, 169, 110, 0.35);
+  transform: translateY(-1px);
 }
 
-.treatment-preview-card {
-  position: sticky;
-  top: calc(var(--header-height) + 2rem);
-  background-color: var(--bg-primary);
-  border: 1px solid var(--border-subtle);
-  border-radius: 4px;
-  padding: clamp(2rem, 3.5vw, 3rem);
-  box-shadow: var(--shadow-md);
-}
-
-.preview-card-index {
-  font-family: var(--font-display);
-  font-size: 3rem;
-  font-style: italic;
-  line-height: 1;
-  color: var(--accent-champagne);
-  margin-bottom: 1rem;
-}
-
-.preview-card-title {
-  font-family: var(--font-display);
-  font-size: 2rem;
-  font-weight: 400;
-  margin: 0 0 0.75rem;
-}
-
-.preview-card-tagline {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--accent-botanical);
-  margin-bottom: 1.25rem;
-}
-
-.preview-card-body {
-  font-size: 0.92rem;
-  line-height: 1.7;
-  color: var(--fg-secondary);
-  margin-bottom: 1.75rem;
-}
-
-.preview-card-aspects {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 2rem;
-  border-top: 1px solid var(--border-subtle);
-}
-
-.preview-card-aspects li {
-  padding-block: 0.6rem;
-  border-bottom: 1px solid var(--border-subtle);
-  font-size: 0.85rem;
-  color: var(--fg-secondary);
+/* Carousel Side Navigation Arrows */
+.coverflow-arrow-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(200, 169, 110, 0.35);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.09);
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  justify-content: center;
+  color: var(--fg-primary);
+  cursor: pointer;
+  z-index: 40;
+  transition: all 0.25s ease;
 }
 
-.preview-card-aspects li::before {
-  content: "•";
+.coverflow-arrow-btn:hover {
+  background: #111e17;
+  color: #FAF9F6;
+  border-color: var(--accent-champagne);
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.18);
+}
+
+.coverflow-arrow-btn.prev-btn {
+  left: clamp(0.75rem, 3.5vw, 2.5rem);
+}
+
+.coverflow-arrow-btn.next-btn {
+  right: clamp(0.75rem, 3.5vw, 2.5rem);
+}
+
+/* Pagination Bar */
+.coverflow-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1.5rem;
+  margin-top: 1.25rem;
+}
+
+.coverflow-dots {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.coverflow-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(200, 169, 110, 0.25);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.coverflow-dot.is-active {
+  width: 24px;
+  border-radius: 9999px;
+  background: var(--accent-champagne);
+}
+
+.coverflow-counter {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--fg-secondary);
+}
+
+.coverflow-counter .counter-sep {
   color: var(--accent-champagne);
-  font-size: 1.2rem;
+  margin: 0 0.2rem;
+}
+
+@media (max-width: 768px) {
+  .treatment-coverflow-pills-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding: 6px;
+    border-radius: 9999px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+  }
+  
+  .treatment-coverflow-pills-bar::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .section-treatments {
+    padding-top: 0.75rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .section-treatments .section-heading-block {
+    margin-bottom: 0.25rem !important;
+  }
+
+  .section-treatments .section-heading-block p:not(.eyebrow-tag) {
+    display: none;
+  }
+
+  .treatment-coverflow-pills-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    justify-content: flex-start;
+    padding: 5px 12px;
+    border-radius: 9999px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    margin-bottom: 0.45rem;
+  }
+  
+  .treatment-coverflow-pills-bar::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .treatment-coverflow-pill {
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 0.35rem 0.9rem;
+    font-size: 0.74rem;
+  }
+
+  .treatment-coverflow-stage {
+    height: 385px;
+    perspective: 600px;
+  }
+  
+  .treatment-3d-card {
+    width: clamp(270px, 82vw, 310px);
+    height: 360px;
+    border-radius: 18px;
+  }
+
+  .treatment-card-media-wrapper {
+    padding: 6px 6px 0 6px;
+  }
+
+  .treatment-card-media {
+    height: 135px;
+    border-radius: 13px;
+  }
+
+  .treatment-card-body {
+    padding: 0.65rem 0.95rem 0.6rem;
+  }
+
+  .treatment-card-title {
+    font-size: 1.1rem;
+  }
+
+  .treatment-card-desc {
+    font-size: 0.73rem;
+    line-height: 1.32;
+    margin: 0.12rem 0 0.3rem;
+  }
+
+  .treatment-card-aspects {
+    gap: 0.28rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .treatment-micro-pill {
+    font-size: 0.63rem;
+    padding: 0.12rem 0.42rem;
+  }
+
+  .treatment-card-footer {
+    padding-top: 0.4rem;
+  }
+
+  .treatment-enquire-btn {
+    padding: 0.4rem 0.9rem;
+    font-size: 0.71rem;
+  }
+
+  .treatment-guide-link {
+    font-size: 0.73rem;
+  }
+
+  .coverflow-arrow-btn {
+    display: none; /* Touch swipe & drag gestures take precedence on mobile */
+  }
 }
 
 /* Section 06 — Smile Design Spotlight */
@@ -2944,28 +3364,7 @@ details[open] .faq-accordion-plus {
   object-fit: cover;
 }
 
-/* Homepage Treatment Navigator Enhancement */
-.treatment-preview-img-box {
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border-radius: 4px;
-  overflow: hidden;
-  margin-bottom: 1.5rem;
-  position: relative;
-  background: var(--bg-dark);
-  box-shadow: var(--shadow-sm);
-}
 
-.treatment-preview-img-box img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.treatment-preview-card:hover .treatment-preview-img-box img {
-  transform: scale(1.035);
-}
 
 /* ==========================================================================
    RESPONSIVE DESIGN BREAKPOINTS
@@ -3915,9 +4314,16 @@ details[open] .faq-accordion-plus {
 .tech-nav-pills {
   display: flex;
   gap: 0.75rem;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
   overflow-x: auto;
   padding-bottom: 0.5rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tech-nav-pills::-webkit-scrollbar {
+  display: none;
 }
 
 .tech-nav-pill {
@@ -4105,38 +4511,67 @@ details[open] .faq-accordion-plus {
 
 /* Doctor Showcase & Recognition Wall */
 .doctor-showcase-section {
-  padding: var(--space-4xl) 0;
+  padding: clamp(3.5rem, 6vw, 5.5rem) 0;
   background: var(--bg-surface);
+  position: relative;
+  overflow: hidden;
+  scroll-margin-top: 90px;
+}
+
+/* Master Architectural Pavilion for Doctor */
+.doctor-spatial-pavilion {
+  background: var(--bg-primary);
+  border: 1px solid rgba(200, 169, 110, 0.24);
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(200, 169, 110, 0.1);
+  padding: clamp(1.75rem, 3.5vw, 3rem);
+  margin-bottom: var(--space-4xl);
   position: relative;
   overflow: hidden;
 }
 
+.doctor-spatial-pavilion::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-champagne), transparent);
+  opacity: 0.6;
+}
+
 .doctor-spatial-grid {
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  gap: 4.5rem;
-  align-items: center;
-  margin-bottom: var(--space-4xl);
+  grid-template-columns: minmax(320px, 390px) 1fr;
+  gap: clamp(2rem, 4vw, 4rem);
+  align-items: stretch;
 }
 
 @media (max-width: 1024px) {
   .doctor-spatial-grid {
     grid-template-columns: 1fr;
-    gap: 3rem;
+    gap: 2.5rem;
   }
 }
 
 .doctor-portrait-stage {
   position: relative;
+  display: flex;
+  flex-direction: column;
 }
 
 .doctor-portrait-frame {
   position: relative;
-  aspect-ratio: 4 / 5;
-  border-radius: var(--radius-2xl);
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  max-height: 520px;
+  aspect-ratio: 3.6 / 4.6;
+  border-radius: var(--radius-xl);
   overflow: hidden;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.12), 0 0 40px rgba(200, 169, 110, 0.12);
-  border: 1px solid rgba(200, 169, 110, 0.25);
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.1), 0 0 30px rgba(200, 169, 110, 0.08);
+  border: 1px solid rgba(200, 169, 110, 0.28);
   background: #f7f6f2;
 }
 
@@ -4144,70 +4579,135 @@ details[open] .faq-accordion-plus {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 18%;
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.doctor-portrait-frame:hover .doctor-portrait-img {
+  transform: scale(1.025);
 }
 
 .doctor-portrait-glass-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(15, 17, 21, 0.6) 0%, transparent 40%);
+  background: linear-gradient(to top, rgba(15, 17, 21, 0.65) 0%, rgba(15, 17, 21, 0.1) 35%, transparent 60%);
   pointer-events: none;
 }
 
 .doctor-floating-badge {
   position: absolute;
-  bottom: 1.75rem;
-  left: 1.75rem;
-  right: 1.75rem;
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(20px) saturate(180%);
-  border: 1px solid rgba(200, 169, 110, 0.3);
-  border-radius: var(--radius-xl);
-  padding: 1rem 1.25rem;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  right: 1.25rem;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(200, 169, 110, 0.35);
+  border-radius: var(--radius-lg);
+  padding: 0.8rem 1rem;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  gap: 0.85rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
 .doctor-floating-badge strong {
   display: block;
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: 1rem;
   color: var(--fg-primary);
+  line-height: 1.2;
 }
 
 .doctor-floating-badge span {
   display: block;
-  font-size: 0.78rem;
-  color: var(--fg-secondary);
-  letter-spacing: 0.03em;
+  font-size: 0.72rem;
+  color: var(--accent-champagne-dark);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-top: 0.1rem;
 }
 
 .doctor-portrait-backdrop {
   position: absolute;
-  top: -20px;
-  left: -20px;
-  right: 20px;
-  bottom: 20px;
-  border: 1px solid rgba(200, 169, 110, 0.15);
-  border-radius: var(--radius-2xl);
+  top: -12px;
+  left: -12px;
+  right: 12px;
+  bottom: 12px;
+  border: 1px solid rgba(200, 169, 110, 0.18);
+  border-radius: var(--radius-xl);
   z-index: -1;
   pointer-events: none;
+}
+
+.doctor-narrative-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.doctor-narrative-header {
+  margin-bottom: 0.85rem;
+}
+
+.doctor-heading {
+  font-size: clamp(1.85rem, 2.5vw, 2.45rem);
+  line-height: 1.15;
+  margin: 0.65rem 0 0.85rem;
+  color: var(--fg-primary);
+}
+
+.doctor-quote-box {
+  border-left: 2px solid var(--accent-champagne);
+  padding-left: 1.15rem;
+  margin: 0 0 1rem 0;
+}
+
+.doctor-quote-text {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(0.95rem, 1.2vw, 1.05rem);
+  line-height: 1.6;
+  color: var(--fg-primary);
+  margin: 0;
+}
+
+.doctor-bio-text {
+  color: var(--fg-secondary);
+  font-size: 0.88rem;
+  line-height: 1.65;
+  margin-bottom: 1.25rem;
 }
 
 .doctor-metrics-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
-  padding: 1.5rem 0;
+  gap: 1.25rem;
+  padding: 1rem 0;
   border-top: 1px solid var(--border-subtle);
   border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 1.25rem;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
+  .doctor-portrait-frame {
+    min-height: 280px;
+    max-height: 350px;
+    aspect-ratio: 4 / 3.8;
+  }
+
   .doctor-metrics-grid {
-    grid-template-columns: 1fr;
-    gap: 1rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .doctor-stat-num {
+    font-size: clamp(1.15rem, 3.8vw, 1.35rem);
+    white-space: nowrap;
+  }
+
+  .doctor-stat-label {
+    font-size: 0.68rem;
+    line-height: 1.25;
   }
 }
 
@@ -4218,17 +4718,25 @@ details[open] .faq-accordion-plus {
 
 .doctor-stat-num {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 3.5vw, 2.75rem);
+  font-size: clamp(1.65rem, 2.2vw, 2.25rem);
   font-weight: 400;
   color: var(--fg-primary);
   line-height: 1;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.25rem;
 }
 
 .doctor-stat-label {
-  font-size: 0.8rem;
+  font-size: 0.74rem;
   color: var(--fg-secondary);
-  line-height: 1.4;
+  line-height: 1.35;
+}
+
+.doctor-action-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: auto;
 }
 
 /* Recognition Wall */

@@ -28,15 +28,19 @@ export function SectionHeading({
   title,
   copy,
   light = false,
+  className = "",
+  style,
 }: {
   index?: string;
   label: string;
   title: React.ReactNode;
   copy?: React.ReactNode;
   light?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
 }) {
   return (
-    <div style={{ marginBottom: "clamp(2.5rem, 5vw, 4rem)" }}>
+    <div className={`section-heading-block ${className}`} style={{ marginBottom: "clamp(2rem, 4vw, 3rem)", ...style }}>
       <div style={{ display: "flex", alignItems: "center", gap: "0.85rem", marginBottom: "1rem" }}>
         {index && <span className="index-num">{index}</span>}
         <Eyebrow light={light}>{label}</Eyebrow>
