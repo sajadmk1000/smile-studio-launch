@@ -66,12 +66,12 @@ export function SmileComparisonSlider() {
             <span className="eyebrow-tag light">
               <Sparkles size={13} className="text-accent-champagne" /> SMILE TRANSFORMATIONS
             </span>
-            <h2 className="display-section" style={{ color: "var(--fg-inverse)", marginTop: "0.75rem" }}>
+            <h2 className="display-section" style={{ color: "var(--fg-inverse)", marginTop: "0.35rem" }}>
               The Royal Silk <br />
               <span className="display-italic">transformation reveal.</span>
             </h2>
           </div>
-          <p className="lead-copy" style={{ color: "var(--fg-inverse-muted)", maxWidth: "540px" }}>
+          <p className="lead-copy" style={{ color: "var(--fg-inverse-muted)", maxWidth: "500px", fontSize: "0.88rem", lineHeight: 1.55 }}>
             Experience the precision of biomimetic smile designing. Glide the beam of light to witness seamless anatomical balance, true tooth translucency, and natural harmony.
           </p>
         </div>
