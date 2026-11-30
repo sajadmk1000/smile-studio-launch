@@ -9,7 +9,9 @@ export function TreatmentNavigator() {
   const isDragging = useRef(false);
   const dragStartX = useRef(0);
   const dragDistance = useRef(0);
+  const pillsContainerRef = useRef<HTMLDivElement>(null);
   const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const isFirstMount = useRef(true);
 
   const total = treatments.length;
 
@@ -25,14 +27,21 @@ export function TreatmentNavigator() {
     setActiveIndex(idx);
   };
 
-  // Keep active pill scrolled into center on mobile devices
+  // Keep active pill centered strictly within the horizontal container (never scroll window)
   useEffect(() => {
+    if (isFirstMount.current) {
+      isFirstMount.current = false;
+      return;
+    }
+
+    const container = pillsContainerRef.current;
     const pill = pillRefs.current[activeIndex];
-    if (pill) {
-      pill.scrollIntoView({
+    if (container && pill) {
+      const scrollLeft =
+        pill.offsetLeft - (container.clientWidth - pill.clientWidth) / 2;
+      container.scrollTo({
+        left: scrollLeft,
         behavior: "smooth",
-        inline: "center",
-        block: "nearest",
       });
     }
   }, [activeIndex]);
@@ -91,7 +100,12 @@ export function TreatmentNavigator() {
   return (
     <div className="treatment-coverflow-wrapper">
       {/* Top Filter Pills Bar - Attractive Curved Capsule Bar */}
-      <div className="treatment-coverflow-pills-bar" role="tablist" aria-label="Treatment Areas">
+      <div
+        ref={pillsContainerRef}
+        className="treatment-coverflow-pills-bar"
+        role="tablist"
+        aria-label="Treatment Areas"
+      >
         {treatments.map((t, idx) => {
           const isActive = idx === activeIndex;
           return (
