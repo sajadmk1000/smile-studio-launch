@@ -1879,6 +1879,7 @@ p, li, span, a, label {
   justify-content: center;
   align-items: center;
   transform-style: preserve-3d;
+  pointer-events: none;
 }
 
 /* Individual 3D Card - Solid Opaque White */
@@ -1897,6 +1898,7 @@ p, li, span, a, label {
   transform-origin: center center;
   cursor: pointer;
   backface-visibility: hidden;
+  pointer-events: auto;
 }
 
 /* Soft Depth Scrim for Non-Active Cards to prevent visual text clashing */
@@ -1921,6 +1923,14 @@ p, li, span, a, label {
   box-shadow: 0 25px 65px -10px rgba(0, 0, 0, 0.14), 0 0 35px rgba(200, 169, 110, 0.22);
   border-color: rgba(200, 169, 110, 0.45);
   cursor: default;
+}
+
+.treatment-3d-card.side-card {
+  cursor: pointer;
+}
+
+.treatment-3d-card.side-card a {
+  pointer-events: none;
 }
 
 /* Nested Rounded 4K Media Frame - No Muddy Scrim, Bright and Clear */

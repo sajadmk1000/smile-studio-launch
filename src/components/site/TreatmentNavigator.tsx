@@ -6,7 +6,7 @@ import { treatments } from "@/lib/site-data";
 export function TreatmentNavigator() {
   // Start with Clear Aligners (index 2) in center focus, matching user reference
   const [activeIndex, setActiveIndex] = useState(2);
-  const [isDragging, setIsDragging] = useState(false);
+  const isDragging = useRef(false);
   const dragStartX = useRef(0);
   const dragDistance = useRef(0);
   const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -39,29 +39,42 @@ export function TreatmentNavigator() {
 
   // Drag / Swipe handlers for tactile mobile and desktop gesture support
   const handlePointerDown = (e: React.PointerEvent) => {
-    setIsDragging(true);
+    isDragging.current = true;
     dragStartX.current = e.clientX;
     dragDistance.current = 0;
-    try {
-      e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {}
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDragging) return;
+    if (!isDragging.current) return;
     dragDistance.current = e.clientX - dragStartX.current;
   };
 
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (!isDragging) return;
-    setIsDragging(false);
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {}
-    if (dragDistance.current > 35) {
-      prevSlide();
-    } else if (dragDistance.current < -35) {
-      nextSlide();
+  const handlePointerUp = () => {
+    if (!isDragging.current) return;
+    isDragging.current = false;
+    const dist = dragDistance.current;
+    if (Math.abs(dist) > 35) {
+      if (dist > 35) {
+        prevSlide();
+      } else {
+        nextSlide();
+      }
+    }
+    setTimeout(() => {
+      dragDistance.current = 0;
+    }, 50);
+  };
+
+  const handleCardClick = (idx: number, isCenter: boolean, e: React.MouseEvent) => {
+    // If the user was actively dragging more than threshold, ignore the click
+    if (Math.abs(dragDistance.current) > 10) {
+      e.preventDefault();
+      dragDistance.current = 0;
+      return;
+    }
+    dragDistance.current = 0;
+    if (!isCenter) {
+      goToSlide(idx);
     }
   };
 
@@ -122,38 +135,35 @@ export function TreatmentNavigator() {
 
             let transform = "";
             let zIndex = 1;
-            let pointerEvents: "auto" | "none" = "none";
 
             if (isCenter) {
-              transform = "translateX(0%) translateZ(30px) rotateY(0deg) scale(1)";
+              transform = "translateX(0%) translateZ(40px) rotateY(0deg) scale(1)";
               zIndex = 30;
-              pointerEvents = "auto";
             } else if (isLeft) {
-              transform = "translateX(-82%) translateZ(0px) rotateY(18deg) scale(0.9)";
+              transform = "translateX(-82%) translateZ(15px) rotateY(18deg) scale(0.9)";
               zIndex = 20;
-              pointerEvents = "auto";
             } else if (isRight) {
-              transform = "translateX(82%) translateZ(0px) rotateY(-18deg) scale(0.9)";
+              transform = "translateX(82%) translateZ(15px) rotateY(-18deg) scale(0.9)";
               zIndex = 20;
-              pointerEvents = "auto";
             } else if (isFarLeft) {
-              transform = "translateX(-150%) translateZ(-60px) rotateY(26deg) scale(0.78)";
+              transform = "translateX(-150%) translateZ(0px) rotateY(26deg) scale(0.78)";
               zIndex = 10;
             } else if (isFarRight) {
-              transform = "translateX(150%) translateZ(-60px) rotateY(-26deg) scale(0.78)";
+              transform = "translateX(150%) translateZ(0px) rotateY(-26deg) scale(0.78)";
               zIndex = 10;
             }
 
             return (
               <div
                 key={treatment.slug}
-                className={`treatment-3d-card ${isCenter ? "active-card" : ""}`}
+                className={`treatment-3d-card ${isCenter ? "active-card" : "side-card"}`}
                 style={{
                   transform,
                   zIndex,
-                  pointerEvents,
+                  pointerEvents: "auto",
+                  cursor: isCenter ? "default" : "pointer",
                 }}
-                onClick={() => !isCenter && goToSlide(idx)}
+                onClick={(e) => handleCardClick(idx, isCenter, e)}
               >
                 {/* 4K Ultra-Clean Media Frame - Minimal, Luminous & Uncluttered */}
                 <div className="treatment-card-media-wrapper">
